@@ -561,6 +561,43 @@ describe('live-activity createPayload via FCM', () => {
     dateNowSpy.mockRestore();
   });
 
+  test('explicit content_state countdown_end drops the generated count-up start', () => {
+    const req = createMockRequest({
+      body: {
+        push_token: FCM_TOKEN,
+        live_activity_token: LIVE_ACTIVITY_TOKEN,
+        registration_info: { app_id: 'io.robbie.HomeAssistant' },
+        data: {
+          event: 'update',
+          when: -1200,
+          when_relative: true,
+          content_state: { countdown_end: 1704070800 },
+        },
+      },
+    });
+    const cs = ios.createPayload(req).payload.apns.payload.aps['content-state'];
+    expect(cs.countdown_end).toBe(1704070800);
+    expect(cs.chronometer_start).toBeUndefined();
+  });
+
+  test('explicit content_state chronometer_start is forwarded', () => {
+    const req = createMockRequest({
+      body: {
+        push_token: FCM_TOKEN,
+        live_activity_token: LIVE_ACTIVITY_TOKEN,
+        registration_info: { app_id: 'io.robbie.HomeAssistant' },
+        data: {
+          event: 'update',
+          content_state: { chronometer_start: 1704067200, countdown_end: 1704068400 },
+        },
+      },
+    });
+    expect(ios.createPayload(req).payload.apns.payload.aps['content-state']).toMatchObject({
+      chronometer_start: 1704067200,
+      countdown_end: 1704068400,
+    });
+  });
+
   test('absolute when is forwarded as countdown_end', () => {
     const req = createMockRequest({
       body: {

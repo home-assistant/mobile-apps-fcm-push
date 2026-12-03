@@ -225,7 +225,11 @@ function buildContentState(body, data) {
     if (cs.progress !== undefined) state.progress = cs.progress;
     if (cs.progress_max !== undefined) state.progress_max = cs.progress_max;
     if (cs.chronometer !== undefined) state.chronometer = cs.chronometer;
-    if (cs.countdown_end !== undefined) state.countdown_end = cs.countdown_end;
+    if (cs.countdown_end !== undefined) {
+      state.countdown_end = cs.countdown_end;
+      delete state.chronometer_start;
+    }
+    if (cs.chronometer_start !== undefined) state.chronometer_start = cs.chronometer_start;
     if (cs.icon !== undefined) state.icon = cs.icon;
     if (cs.color !== undefined) state.color = cs.color;
     if (cs.background_color !== undefined) state.background_color = cs.background_color;
