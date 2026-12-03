@@ -206,9 +206,15 @@ function buildContentState(body, data) {
     state.progress_bar_direction = data.progress_bar_direction;
   if (data.url !== undefined) state.url = data.url;
   if (data.when !== undefined) {
-    state.countdown_end = data.when_relative
-      ? Math.floor(Date.now() / 1000) + data.when
-      : data.when;
+    const now = Math.floor(Date.now() / 1000);
+    if (data.when_relative && data.when < 0) {
+      // A negative relative `when` is a bounded count-up: the app counts up from
+      // `chronometer_start` toward `countdown_end` and fills the timer bar.
+      state.chronometer_start = now;
+      state.countdown_end = now - data.when;
+    } else {
+      state.countdown_end = data.when_relative ? now + data.when : data.when;
+    }
   }
 
   if (data.content_state) {

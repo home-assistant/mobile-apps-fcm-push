@@ -541,6 +541,40 @@ describe('live-activity createPayload via FCM', () => {
     dateNowSpy.mockRestore();
   });
 
+  test('negative relative when is translated into a bounded count-up', () => {
+    const dateNowSpy = jest.spyOn(Date, 'now').mockReturnValue(1704067200000);
+
+    const req = createMockRequest({
+      body: {
+        push_token: FCM_TOKEN,
+        live_activity_token: LIVE_ACTIVITY_TOKEN,
+        registration_info: { app_id: 'io.robbie.HomeAssistant' },
+        data: { event: 'update', chronometer: true, when: -1200, when_relative: true },
+      },
+    });
+    const { payload } = ios.createPayload(req);
+    expect(payload.apns.payload.aps['content-state']).toMatchObject({
+      chronometer: true,
+      chronometer_start: 1704067200,
+      countdown_end: 1704068400,
+    });
+    dateNowSpy.mockRestore();
+  });
+
+  test('absolute when is forwarded as countdown_end', () => {
+    const req = createMockRequest({
+      body: {
+        push_token: FCM_TOKEN,
+        live_activity_token: LIVE_ACTIVITY_TOKEN,
+        registration_info: { app_id: 'io.robbie.HomeAssistant' },
+        data: { event: 'update', when: 1704067200 },
+      },
+    });
+    const cs = ios.createPayload(req).payload.apns.payload.aps['content-state'];
+    expect(cs.countdown_end).toBe(1704067200);
+    expect(cs.chronometer_start).toBeUndefined();
+  });
+
   test('top-level message is used when no content_state', () => {
     const req = createMockRequest({
       body: {
