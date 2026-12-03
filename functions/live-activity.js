@@ -259,17 +259,19 @@ function buildActions(input) {
   const seen = new Set();
   const actions = [];
   for (const entry of input) {
-    const { action, title, icon, show_title, authentication_required, uri, behavior } = entry ?? {};
+    const { action, title, icon, show_title, authentication_required, uri, url, behavior } =
+      entry ?? {};
     if (
       typeof action !== 'string' ||
       action.trim() === '' ||
       Buffer.byteLength(action) > 64 ||
       action === 'URI' ||
-      action === 'REPLY' ||
+      action.toLowerCase() === 'reply' ||
       typeof title !== 'string' ||
       title.trim() === '' ||
       Buffer.byteLength(title) > 96 ||
       uri !== undefined ||
+      url !== undefined ||
       (typeof behavior === 'string' && behavior.toLowerCase() === 'textinput') ||
       seen.has(action.normalize('NFC'))
     )
