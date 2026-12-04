@@ -541,6 +541,58 @@ describe('live-activity createPayload via FCM', () => {
     dateNowSpy.mockRestore();
   });
 
+  test('timer_start is forwarded unchanged into content-state', () => {
+    const req = createMockRequest({
+      body: {
+        push_token: FCM_TOKEN,
+        live_activity_token: LIVE_ACTIVITY_TOKEN,
+        registration_info: { app_id: 'io.robbie.HomeAssistant' },
+        data: {
+          event: 'update',
+          chronometer: true,
+          when: 1796408400,
+          timer_start: 1796407200,
+        },
+      },
+    });
+    expect(ios.createPayload(req).payload.apns.payload.aps['content-state']).toMatchObject({
+      countdown_end: 1796408400,
+      timer_start: 1796407200,
+    });
+  });
+
+  test('explicit content_state timer_start is forwarded', () => {
+    const req = createMockRequest({
+      body: {
+        push_token: FCM_TOKEN,
+        live_activity_token: LIVE_ACTIVITY_TOKEN,
+        registration_info: { app_id: 'io.robbie.HomeAssistant' },
+        data: {
+          event: 'update',
+          timer_start: 1796407200,
+          content_state: { countdown_end: 1796408400, timer_start: 1796408100 },
+        },
+      },
+    });
+    expect(ios.createPayload(req).payload.apns.payload.aps['content-state'].timer_start).toBe(
+      1796408100,
+    );
+  });
+
+  test('content-state has no timer_start when the payload does not send one', () => {
+    const req = createMockRequest({
+      body: {
+        push_token: FCM_TOKEN,
+        live_activity_token: LIVE_ACTIVITY_TOKEN,
+        registration_info: { app_id: 'io.robbie.HomeAssistant' },
+        data: { event: 'update', chronometer: true, when: 1796408400 },
+      },
+    });
+    expect(ios.createPayload(req).payload.apns.payload.aps['content-state']).not.toHaveProperty(
+      'timer_start',
+    );
+  });
+
   test('top-level message is used when no content_state', () => {
     const req = createMockRequest({
       body: {
