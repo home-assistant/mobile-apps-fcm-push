@@ -9,7 +9,7 @@
 ## Summary
 <!--
     Provide a brief summary of the changes you have made and most importantly what they aim to achieve.
-    Don't forget any links that could be useful to the reader. (Github issues, PRs, documentation, articles, ...)
+    Don't forget any links that could be useful to the reader. (GitHub issues, PRs, documentation, articles, ...)
 
     * What was the motivation behind this change?
     * Does it change the payload sent to Android, to iOS, or to both?
