@@ -175,6 +175,11 @@ module.exports = {
             payload.apns.payload.mode = req.body.data.mode;
           }
 
+          if (req.body.data.enabled !== undefined) {
+            // Kiosk command value for kiosk_set_keep_screen_on
+            payload.apns.payload.enabled = req.body.data.enabled;
+          }
+
           if (req.body.data.action_data) {
             payload.apns.payload.homeassistant = req.body.data.action_data;
             needsCategory = true;
