@@ -205,6 +205,7 @@ function buildContentState(body, data) {
   if (data.progress_bar_direction !== undefined)
     state.progress_bar_direction = data.progress_bar_direction;
   if (data.url !== undefined) state.url = data.url;
+  if (Array.isArray(data.actions)) state.actions = data.actions;
   if (data.when !== undefined) {
     state.countdown_end = data.when_relative
       ? Math.floor(Date.now() / 1000) + data.when
