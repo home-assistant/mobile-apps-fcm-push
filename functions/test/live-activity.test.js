@@ -294,6 +294,41 @@ describe('live-activity createPayload via FCM', () => {
     expect(payload.apns.headers['apns-collapse-id']).toBeUndefined();
   });
 
+  test.each(['start', 'update', 'end'])('forwards data.actions unchanged on %s', (event) => {
+    const actions = [
+      { action: 'PAUSE', title: 'Pause', show_title: false, authentication_required: false },
+      { action: 'URI', title: 'Open', uri: '/lovelace' },
+      { action: 'PAUSE', title: 'Duplicate' },
+      { action: 'STOP', title: 'Stop', destructive: true },
+    ];
+    const req = createLiveActivityRequest({
+      data: {
+        event,
+        actions: structuredClone(actions),
+        content_state: { actions: [] },
+        dismissal_date: 1704067500,
+      },
+    });
+    const { payload } = ios.createPayload(req);
+    const aps = payload.apns.payload.aps;
+    expect(aps['content-state'].actions).toEqual(actions);
+    expect(aps['dismissal-date']).toBe(event === 'end' ? 1704067500 : undefined);
+  });
+
+  test('forwards an empty actions list to clear the buttons', () => {
+    const req = createLiveActivityRequest({ data: { actions: [] } });
+    const { payload } = ios.createPayload(req);
+    expect(payload.apns.payload.aps['content-state'].actions).toEqual([]);
+  });
+
+  test.each([undefined, null, 'PLAY'])('omits actions when data.actions is %p', (actions) => {
+    const req = createLiveActivityRequest({
+      data: { actions, content_state: { actions: [{ action: 'PLAY', title: 'Play' }] } },
+    });
+    const { payload } = ios.createPayload(req);
+    expect(payload.apns.payload.aps['content-state']).not.toHaveProperty('actions');
+  });
+
   test('url in data is forwarded into content-state for tap navigation', () => {
     const req = createMockRequest({
       body: {
