@@ -84,6 +84,7 @@ module.exports = {
         'when',
         'when_relative',
         'alert_once',
+        'insistent',
         'intent_class_name',
         'notification_icon',
         'ble_advertise',
