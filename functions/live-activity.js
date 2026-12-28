@@ -210,6 +210,7 @@ function buildContentState(body, data) {
       ? Math.floor(Date.now() / 1000) + data.when
       : data.when;
   }
+  if (data.timer_start !== undefined) state.timer_start = data.timer_start;
 
   if (data.content_state) {
     const cs = data.content_state;
@@ -220,6 +221,7 @@ function buildContentState(body, data) {
     if (cs.progress_max !== undefined) state.progress_max = cs.progress_max;
     if (cs.chronometer !== undefined) state.chronometer = cs.chronometer;
     if (cs.countdown_end !== undefined) state.countdown_end = cs.countdown_end;
+    if (cs.timer_start !== undefined) state.timer_start = cs.timer_start;
     if (cs.icon !== undefined) state.icon = cs.icon;
     if (cs.color !== undefined) state.color = cs.color;
     if (cs.background_color !== undefined) state.background_color = cs.background_color;
